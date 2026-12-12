@@ -39,6 +39,22 @@ merchant_profile:
     - metadata.register_count
     - metadata.onboarding_cohort
 
+# Quality gates (read by validate.py). fail = pipeline stops, warn = reported.
+validation:
+  expected_window: {start: "2026-09-01", end: "2026-11-30"}   # stated in the brief
+  window_margin_hours: 14        # max UTC offset: a local Nov 30 can be Dec 1 in UTC
+  parse_failure_warn: 0.0        # share of rows; anything above warns
+  parse_failure_fail: 0.05       # above this the config is probably wrong for the source
+  unlinked_warn: 0.25            # share of a source's rows without a merchant id
+  known_platforms: [iOS, Android, Web]
+  # Labels the source systems already apply, used to check our rules.
+  # recall = share of labelled rows our flag also catches.
+  reference_labels:
+    - {source: support_tickets, field: resolution, startswith: "Merged as duplicate",
+       flag_any: [is_duplicate], min_recall: 1.0}
+    - {source: support_tickets, field: resolution, startswith: "No action required",
+       flag_any: [is_noise], min_recall: 1.0}
+
 defaults:
   naive_timezone: UTC        # timestamps without an offset are assumed UTC (documented assumption)
   dedup_window_seconds: 300  # same source + merchant + score type + text within this window of the previous copy = double submission
