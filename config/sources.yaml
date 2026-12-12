@@ -1,2 +1,101 @@
-# Source definitions: one entry per source (file, format, field mappings).
-sources: []
+# Source definitions: one entry per feedback source.
+#
+# Adding a new source = adding an entry here. ingest.py reads the file and maps
+# raw fields onto the canonical schema below; no source-specific code needed
+# unless the source has a genuinely new format.
+#
+# Canonical schema (every unified record has these, null when the source lacks them):
+#   record_id     unique id within the source
+#   merchant_id   raw merchant identifier (normalized later in normalize.py)
+#   timestamp     raw date/time string (parsed later in normalize.py)
+#   text          the free-text feedback
+#   score         raw numeric rating/score, if any
+#   platform      iOS / Android / web ...
+#   app_version   app version string
+#
+# Fields listed under `attributes` are carried through untouched, prefixed with
+# the source name, so source-specific context (priority, cohort, role...) is
+# never lost but doesn't pollute the shared schema.
+#
+# Nested JSON fields use dot paths (metadata.platform).
+#
+# Per-source cleaning values (read by normalize.py), all derived from
+# notebooks/exploration.ipynb:
+#   timestamp_formats  strptime formats tried in order; anything else is flagged
+#   score_scale        range + type of the score; `by` picks a scale per row from
+#                      a raw field when one column mixes scales
+# Shared cleaning logic (merchant ids, text, platform labels, buckets) lives in
+# normalize.py because it is the same for every source.
+
+defaults:
+  naive_timezone: UTC        # timestamps without an offset are assumed UTC (documented assumption)
+  dedup_window_seconds: 300  # same source + merchant + score type + text within this window of the previous copy = double submission
+
+sources:
+  - name: support_tickets
+    channel: support
+    path: data/raw/support_tickets.json
+    format: json
+    fields:
+      record_id: ticket_id
+      merchant_id: merchant_id
+      timestamp: created_at
+      text: description
+      score: null
+      platform: metadata.platform
+      app_version: metadata.app_version
+    attributes:
+      - category
+      - priority
+      - resolution
+      - metadata.plan_tier
+      - metadata.register_count
+      - metadata.onboarding_cohort
+      - metadata.submission_source
+    timestamp_formats:
+      - "%Y-%m-%dT%H:%M:%S%z"   # 2026-11-29T16:50:55Z, ...-08:00, ...+02:00
+      - "%Y-%m-%d %H:%M:%S"     # naive
+      - "%Y/%m/%d %H:%M:%S"     # naive
+
+  - name: surveys
+    channel: survey
+    path: data/raw/surveys.csv
+    format: csv
+    fields:
+      record_id: survey_id
+      merchant_id: merchant_id
+      timestamp: survey_date
+      text: feedback_text
+      score: score
+      platform: null
+      app_version: null
+    attributes:
+      - survey_type
+      - product_area
+      - respondent_role
+    timestamp_formats:
+      - "%Y-%m-%d"
+      - "%m/%d/%Y"              # month-first: 2nd part >12 in 142 rows, 1st part never
+    score_scale:
+      by: survey_type           # one column, two scales (must also be listed under attributes)
+      scales:
+        nps:  {min: 0, max: 10, type: nps}
+        csat: {min: 1, max: 5,  type: csat}
+
+  - name: app_store_reviews
+    channel: app_store
+    path: data/raw/app_store_reviews.csv
+    format: csv
+    fields:
+      record_id: review_id
+      merchant_id: merchant_id
+      timestamp: date
+      text: review_text
+      score: rating
+      platform: platform
+      app_version: app_version
+    attributes:
+      - reviewer_locale
+    timestamp_formats:
+      - "%Y-%m-%d"
+    score_scale: {min: 1, max: 5, type: rating}

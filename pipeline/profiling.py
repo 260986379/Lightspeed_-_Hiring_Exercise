@@ -23,7 +23,7 @@ def value_shape(value) -> str:
     Leading/trailing whitespace is made visible as '␣' because it silently
     breaks joins.
     """
-    if value is None or (isinstance(value, float) and pd.isna(value)):
+    if value is None or value is pd.NA or (isinstance(value, float) and pd.isna(value)):
         return "<null>"
     s = str(value)
     if s == "":
