@@ -1,0 +1,2 @@
+# Exclude notebooks (large saved outputs) from GitHub language statistics
+*.ipynb linguist-documentation
