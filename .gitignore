@@ -4,3 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 data/interim/
 output/llm_cache/
+data/raw/
