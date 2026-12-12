@@ -301,6 +301,23 @@ def normalize(raw: pd.DataFrame, config_path: Path = CONFIG_PATH,
     return df
 
 
+BOOL_COLUMNS = ["has_text", "has_encoding_error", "is_noise", "is_duplicate", "include_in_ai"]
+FLOAT_COLUMNS = ["score_value", "score_norm"]
+
+
+def read_normalized(path: Path = OUTPUT_PATH) -> pd.DataFrame:
+    """Load normalized.csv with the types restored (CSV stores everything as text)."""
+    df = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[""])
+    for col in BOOL_COLUMNS:
+        df[col] = df[col].map({"True": True, "False": False}).astype(bool)
+    for col in FLOAT_COLUMNS:
+        df[col] = pd.to_numeric(df[col])
+    df["source_row"] = pd.to_numeric(df["source_row"]).astype(int)
+    df["timestamp_utc"] = pd.to_datetime(df["timestamp_utc"], utc=True)
+    df["date"] = df["timestamp_utc"].dt.date
+    return df
+
+
 def _log_summary(df: pd.DataFrame) -> None:
     summary = df.groupby("source").agg(
         rows=("record_key", "size"),

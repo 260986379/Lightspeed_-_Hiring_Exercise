@@ -27,6 +27,18 @@
 # Shared cleaning logic (merchant ids, text, platform labels, buckets) lives in
 # normalize.py because it is the same for every source.
 
+# Which source supplies merchant-level details (read by link.py). Only tickets
+# carry plan tier / registers / cohort today; a CRM export could take over here.
+# Attributes use raw field names and must also be listed under that source's
+# `attributes`. Platform is deliberately excluded: it varies per record (55
+# merchants use several platforms), so it describes the record, not the merchant.
+merchant_profile:
+  source: support_tickets
+  attributes:
+    - metadata.plan_tier
+    - metadata.register_count
+    - metadata.onboarding_cohort
+
 defaults:
   naive_timezone: UTC        # timestamps without an offset are assumed UTC (documented assumption)
   dedup_window_seconds: 300  # same source + merchant + score type + text within this window of the previous copy = double submission
