@@ -1,0 +1,31 @@
+# Settings for the AI tagging step (read by pipeline/enrich_llm.py).
+
+model: claude-sonnet-5-5  # Haiku 5.5 is ~20x cheaper but rated the same issue less consistently (decisions.md D18)
+effort: low              # short single-text classification
+max_tokens: 4000
+workers: 8               # parallel requests
+max_attempts: 2          # a tag that fails a guardrail is requested once more, then flagged
+min_valid_share: 0.98    # below this share of valid tags the step fails
+
+# Bump when the instructions, themes or schema change: cached tags from another
+# version (or another model) are ignored and requested again.
+prompt_version: 2
+
+# Themes name WHAT the feedback is about, never why it happens. Root causes are
+# established in analyze.py from the data, not taken from a single comment.
+themes:
+  payment_terminal: Card readers and tap/contactless terminals (pairing, freezing, timeouts at checkout)
+  payouts_settlement: Timing, holds or traceability of merchant payouts and deposits, including settlement fee lines
+  accounting_accuracy: Totals, balances or reconciliations produced by the system are wrong (end-of-day reports, refunds, liability, bookkeeping sync)
+  ecommerce_sync: Stock, product or order data not matching between the online store and the physical POS
+  inventory_catalog: Products, SKUs, imports, barcodes, bundles, purchase orders and stock counts (not online sync)
+  reporting_exports: Finding, building, filtering, scheduling or exporting reports (the numbers themselves are not disputed)
+  staff_permissions: Staff accounts, PINs, roles, permissions and shifts
+  tax_pricing_setup: Tax rules, exemptions, price books and promotions
+  printing_peripherals: Receipt and kitchen printers, labels, scanners, cash drawers
+  connectivity_performance: Offline mode, network, speed or general slowness
+  subscription_billing: Software subscription price, plans, licences, invoices and contract terms
+  customer_support: Quality or speed of help from support staff
+  checkout_usability: Ease of use of the register and day-to-day selling screens
+  general_unspecified: No identifiable product area
+  other: A clear topic that fits none of the above

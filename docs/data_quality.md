@@ -40,7 +40,7 @@ are kept next to clean ones (`*_raw` columns), and later steps read the single
 |---|---|---|---|---|---|
 | 3.1 | **One `score` column mixes two scales:** NPS 0–10 (839 rows) and CSAT 1–5 (761 rows). | §6 | A naive average gives **5.79**, which means nothing. | Scale selected per row from `survey_type` (`score_scale.by` in config). Output: raw score, `score_type`, a 0–1 `score_norm` and a `score_bucket` (NPS: 0–6 negative, 7–8 neutral, 9–10 positive; CSAT and ratings: 1–2 / 3 / 4–5). Scales are never averaged together. | CSAT **3.95/5**, NPS **7.45/10**, reviews **3.29/5**. 0 out-of-range scores. |
 | 3.2 | **124 surveys have a score but no text.** | §2, §8 | Nothing to tag. Sending them to the LLM invites invented content. | Kept for score analysis, `include_in_ai = False`, `exclusion_reason = no_text`. | 124 excluded from AI only. |
-| 3.3 | **Score and text contradict each other.** NPS 0 with "best POS move we made this year… Love it!", NPS 10 with "Complete trainwreck… Furious." | §12 | Score-only analysis misreads these merchants. | Not a cleaning problem. The AI step tags sentiment from the text, and the analysis flags records where the text sentiment and the score bucket disagree. | Open (AI step). |
+| 3.3 | **Score and text contradict each other.** NPS 0 with "best POS move we made this year… Love it!", NPS 10 with "Complete trainwreck… Furious." | §12 | Score-only analysis misreads these merchants. | Not a cleaning problem. The AI step tags sentiment from the text, and the analysis flags records where the text sentiment and the score bucket disagree. | Closed: **36** records flagged `score_text_conflict`. Both signals are kept; neither overwrites the other. |
 
 ## 4. Duplicates and noise
 
