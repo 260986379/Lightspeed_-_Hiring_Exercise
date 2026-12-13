@@ -4,5 +4,6 @@ __pycache__/
 .ipynb_checkpoints/
 data/interim/
 output/llm_cache/
-data/raw/
+data/raw/*
+!data/raw/.gitkeep
 data/processed/
