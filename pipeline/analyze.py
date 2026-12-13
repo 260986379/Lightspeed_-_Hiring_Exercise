@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from math import exp, lgamma
 from pathlib import Path
 
@@ -45,6 +46,7 @@ log = logging.getLogger(__name__)
 
 LIMIT_FEEDBACK = "Covers only merchants who gave feedback, so it doesn't measure how many merchants are affected overall."
 LIMIT_CAUSE = "An association in feedback data. It points to where to investigate and doesn't prove the cause."
+LIMIT_SIZE = "The register bands were chosen after a first look at the data, so the exact cut-off is descriptive."
 DISPROOF = {
     "release": "The same failure rate in device logs or telemetry on other releases, or no improvement after a rollback or fix.",
     "platform": "Product telemetry showing the same failure rate on the other platforms.",
@@ -311,6 +313,45 @@ def check_theories(df: pd.DataFrame, checks: list[dict]) -> list[dict]:
     return out
 
 
+# --------------------------------------------------------------------- terms
+STOPWORDS = set("""a an and are as at be been but by can do does for from get had has have how i if in into is it its
+just me my no not of off on only or our out over so that the their them then there they this to up us was we were what
+when which while who will with would you your after before until every any all because getting get gets still""".split())
+
+
+def term_sets(text: pd.Series) -> pd.Series:
+    """Words and two-word phrases in each text, without stopwords. A phrase
+    needs the two words side by side, with no punctuation or number between."""
+    def terms(t: str) -> set[str]:
+        found = list(re.finditer(r"[^\W\d_](?:[^\W\d_]|['’-](?=[^\W\d_]))*", t.lower()))
+        singles = {m.group() for m in found if len(m.group()) > 2 and m.group() not in STOPWORDS}
+        pairs = {f"{a.group()} {b.group()}" for a, b in zip(found, found[1:])
+                 if t[a.end():b.start()].isspace() and a.group() in singles and b.group() in singles}
+        return singles | pairs
+    return text.map(terms)
+
+
+def distinctive_terms(df: pd.DataFrame, records: pd.Series, theme: pd.Series, rules: dict) -> list[dict]:
+    """What a finding's records talk about that other feedback doesn't. Counted
+    by code, so the summary can be specific without seeing any feedback."""
+    inside, outside = df[records], df[~theme]
+    counts = (inside[["terms", "merchant_id", "text"]].explode("terms").groupby("terms")
+              .agg(size=("text", "size"), merchants=("merchant_id", "nunique"), texts=("text", "nunique")))
+    other = outside["terms"].explode().value_counts()
+    rows = []
+    for term, n, merchants, texts in counts.itertuples():
+        share, share_other = n / len(inside), other.get(term, 0) / len(outside)
+        if (share >= rules["min_record_share"] and merchants >= rules["min_merchants"]
+                and texts >= rules["min_unique_texts"]
+                and share >= rules["min_lift"] * share_other):
+            rows.append({"term": term, "records": int(n), "pct": pct(n, len(inside))})
+    chosen: list[dict] = []
+    for r in sorted(rows, key=lambda r: (" " not in r["term"], -r["records"], r["term"])):  # phrases first
+        if not any(set(r["term"].split()) & set(c["term"].split()) for c in chosen):
+            chosen.append(r)
+    return chosen[:rules["max_terms"]]
+
+
 # ------------------------------------------------------------------ findings
 def confidence(driver: dict, sources: dict) -> str:
     """high: 30+ merchants and the pattern repeats in two or more sources."""
@@ -337,7 +378,8 @@ def analyze(full: pd.DataFrame, config_path: Path = CONFIG_PATH, findings_path: 
                                    labels=list(bands)).astype("string")
     full["is_issue"] = full["is_actionable"] & full["ai_severity"].isin(cfg["issue_severities"])
     full["is_severe"] = full["is_issue"] & full["ai_severity"].isin(cfg["severe_severities"])
-    df = full[full["include_in_ai"]]
+    df = full[full["include_in_ai"]].copy()
+    df["terms"] = term_sets(df["text"])
     themes = sorted(df["ai_theme"].unique())
     n_tests = len(themes) * sum(df[d].nunique() for d in cfg["dimensions"])
     rng = np.random.default_rng(0)  # fixed seed: same data, same findings
@@ -350,6 +392,8 @@ def analyze(full: pd.DataFrame, config_path: Path = CONFIG_PATH, findings_path: 
         drivers, explained = find_drivers(df, theme, cfg, n_tests)
         hit = df["is_issue"] & (df["ai_theme"] == theme)
         for d in drivers:
+            in_segment = hit & (df[d["dimension"]].astype("string") == d["segment"]).fillna(False)
+            d["distinctive_terms"] = distinctive_terms(df, in_segment, df["ai_theme"] == theme, cfg["distinctive_terms"])
             evidence = {**d, "explained_by_stronger_drivers": explained if d is drivers[0] else []}
             if d["dimension"] == "release":
                 # before/after only means something if the release appeared mid-period
@@ -360,8 +404,9 @@ def analyze(full: pd.DataFrame, config_path: Path = CONFIG_PATH, findings_path: 
             findings.append({
                 "id": f"driver:{theme}:{d['segment']}", "type": "driver", "theme": theme,
                 "confidence": confidence(d, d["by_source"]), "evidence": evidence,
-                "limits": [LIMIT_CAUSE, LIMIT_FEEDBACK], "would_disprove": DISPROOF[d["dimension"]],
-                "record_keys": keys(df[hit & (df[d["dimension"]].astype("string") == d["segment"]).fillna(False)])})
+                "limits": [LIMIT_CAUSE, LIMIT_FEEDBACK] + [LIMIT_SIZE] * (d["dimension"] == "merchant_size"),
+                "would_disprove": DISPROOF[d["dimension"]],
+                "record_keys": keys(df[in_segment])})
 
     ranking = rank_themes(df)
     rare = cfg["rare_severe"]
@@ -376,6 +421,8 @@ def analyze(full: pd.DataFrame, config_path: Path = CONFIG_PATH, findings_path: 
                              "share_of_feedback_pct": round(100 * len(g) / len(df), 2),
                              "volume_rank": r["volume_rank"], "severity_rank": r["severity_rank"],
                              "themes_ranked": len(ranking), "unique_texts": int(g["text"].nunique()),
+                             "distinctive_terms": distinctive_terms(
+                                 df, df.index.isin(g.index), df["ai_theme"] == r["theme"], cfg["distinctive_terms"]),
                              "by_source": {k: int(v) for k, v in g["source"].value_counts().items()},
                              "ticket_priority": {k: int(v) for k, v in
                                                  tickets["support_tickets__priority"].value_counts().items()},

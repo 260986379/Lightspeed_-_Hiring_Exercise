@@ -40,6 +40,13 @@ rare_severe:             # serious problems that volume would hide
   max_record_share: 0.02
   min_unique_texts: 3    # fewer distinct wordings than this = low confidence
 
+distinctive_terms:       # words that set a finding's records apart (what exactly goes wrong)
+  min_record_share: 0.25
+  min_lift: 5.0          # at least 5x as common as in other feedback
+  min_merchants: 5       # never a detail that could identify one merchant
+  min_unique_texts: 2    # in different wordings, so one sentence is never reproduced
+  max_terms: 14
+
 masked_accounts:         # staff are happy, but something serious is going on
   min_staff_score: 0.75  # average staff survey score on a 0-1 scale
   owner_role: owner

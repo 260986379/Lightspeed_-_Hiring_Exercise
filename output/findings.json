@@ -49,6 +49,63 @@
       "lift": 74.8
      }
     },
+    "distinctive_terms": [
+     {
+      "term": "web orders",
+      "records": 69,
+      "pct": 44.2
+     },
+     {
+      "term": "stock",
+      "records": 99,
+      "pct": 63.5
+     },
+     {
+      "term": "online",
+      "records": 87,
+      "pct": 55.8
+     },
+     {
+      "term": "product",
+      "records": 69,
+      "pct": 44.2
+     },
+     {
+      "term": "hours",
+      "records": 60,
+      "pct": 38.5
+     },
+     {
+      "term": "size",
+      "records": 60,
+      "pct": 38.5
+     },
+     {
+      "term": "sync",
+      "records": 60,
+      "pct": 38.5
+     },
+     {
+      "term": "aren't",
+      "records": 57,
+      "pct": 36.5
+     },
+     {
+      "term": "child",
+      "records": 57,
+      "pct": 36.5
+     },
+     {
+      "term": "inventory",
+      "records": 57,
+      "pct": 36.5
+     },
+     {
+      "term": "variants",
+      "records": 57,
+      "pct": 36.5
+     }
+    ],
     "explained_by_stronger_drivers": [
      {
       "dimension": "release",
@@ -265,6 +322,43 @@
       "lift": 6.5
      }
     },
+    "distinctive_terms": [
+     {
+      "term": "tap",
+      "records": 142,
+      "pct": 47.7
+     },
+     {
+      "term": "checkout",
+      "records": 126,
+      "pct": 42.3
+     },
+     {
+      "term": "hardware",
+      "records": 123,
+      "pct": 41.3
+     },
+     {
+      "term": "reader",
+      "records": 122,
+      "pct": 40.9
+     },
+     {
+      "term": "contactless",
+      "records": 108,
+      "pct": 36.2
+     },
+     {
+      "term": "stand",
+      "records": 86,
+      "pct": 28.9
+     },
+     {
+      "term": "bluetooth",
+      "records": 76,
+      "pct": 25.5
+     }
+    ],
     "explained_by_stronger_drivers": [
      {
       "dimension": "platform",
@@ -650,6 +744,38 @@
       "lift": 2.2
      }
     },
+    "distinctive_terms": [
+     {
+      "term": "hardware",
+      "records": 17,
+      "pct": 42.5
+     },
+     {
+      "term": "tap",
+      "records": 14,
+      "pct": 35.0
+     },
+     {
+      "term": "contactless",
+      "records": 13,
+      "pct": 32.5
+     },
+     {
+      "term": "counter",
+      "records": 13,
+      "pct": 32.5
+     },
+     {
+      "term": "stand",
+      "records": 13,
+      "pct": 32.5
+     },
+     {
+      "term": "terminal",
+      "records": 12,
+      "pct": 30.0
+     }
+    ],
     "explained_by_stronger_drivers": [],
     "appeared_during_period": false
    },
@@ -740,6 +866,78 @@
       "lift": 1.5
      }
     },
+    "distinctive_terms": [
+     {
+      "term": "finance again",
+      "records": 42,
+      "pct": 27.8
+     },
+     {
+      "term": "owner here",
+      "records": 42,
+      "pct": 27.8
+     },
+     {
+      "term": "payments risk",
+      "records": 42,
+      "pct": 27.8
+     },
+     {
+      "term": "active lanes",
+      "records": 38,
+      "pct": 25.2
+     },
+     {
+      "term": "blended fee",
+      "records": 38,
+      "pct": 25.2
+     },
+     {
+      "term": "monthly statements",
+      "records": 38,
+      "pct": 25.2
+     },
+     {
+      "term": "processing volume",
+      "records": 38,
+      "pct": 25.2
+     },
+     {
+      "term": "weekend funds",
+      "records": 38,
+      "pct": 25.2
+     },
+     {
+      "term": "batch",
+      "records": 94,
+      "pct": 62.3
+     },
+     {
+      "term": "payout",
+      "records": 58,
+      "pct": 38.4
+     },
+     {
+      "term": "friday",
+      "records": 53,
+      "pct": 35.1
+     },
+     {
+      "term": "deposits",
+      "records": 52,
+      "pct": 34.4
+     },
+     {
+      "term": "net",
+      "records": 52,
+      "pct": 34.4
+     },
+     {
+      "term": "registers",
+      "records": 48,
+      "pct": 31.8
+     }
+    ],
     "explained_by_stronger_drivers": [
      {
       "dimension": "merchant_onboarding_cohort",
@@ -755,7 +953,8 @@
    },
    "limits": [
     "An association in feedback data. It points to where to investigate and doesn't prove the cause.",
-    "Covers only merchants who gave feedback, so it doesn't measure how many merchants are affected overall."
+    "Covers only merchants who gave feedback, so it doesn't measure how many merchants are affected overall.",
+    "The register bands were chosen after a first look at the data, so the exact cut-off is descriptive."
    ],
    "would_disprove": "Operational records showing the same rate of this problem for merchants of other sizes.",
    "record_keys": [
@@ -925,6 +1124,78 @@
     "severity_rank": 1,
     "themes_ranked": 15,
     "unique_texts": 23,
+    "distinctive_terms": [
+     {
+      "term": "gift card",
+      "records": 26,
+      "pct": 92.9
+     },
+     {
+      "term": "cpa flagged",
+      "records": 9,
+      "pct": 32.1
+     },
+     {
+      "term": "customer returns",
+      "records": 9,
+      "pct": 32.1
+     },
+     {
+      "term": "end-of-day z-report",
+      "records": 9,
+      "pct": 32.1
+     },
+     {
+      "term": "net tender",
+      "records": 9,
+      "pct": 32.1
+     },
+     {
+      "term": "one item",
+      "records": 9,
+      "pct": 32.1
+     },
+     {
+      "term": "order originally",
+      "records": 9,
+      "pct": 32.1
+     },
+     {
+      "term": "paid half",
+      "records": 9,
+      "pct": 32.1
+     },
+     {
+      "term": "saturday close",
+      "records": 8,
+      "pct": 28.6
+     },
+     {
+      "term": "accountant checks",
+      "records": 7,
+      "pct": 25.0
+     },
+     {
+      "term": "core pos",
+      "records": 7,
+      "pct": 25.0
+     },
+     {
+      "term": "works fine",
+      "records": 7,
+      "pct": 25.0
+     },
+     {
+      "term": "receipt",
+      "records": 18,
+      "pct": 64.3
+     },
+     {
+      "term": "example",
+      "records": 15,
+      "pct": 53.6
+     }
+    ],
     "by_source": {
      "support_tickets": 15,
      "surveys": 13
@@ -990,6 +1261,7 @@
     "severity_rank": 2,
     "themes_ranked": 15,
     "unique_texts": 1,
+    "distinctive_terms": [],
     "by_source": {
      "app_store_reviews": 7,
      "surveys": 4
