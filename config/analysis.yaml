@@ -1,0 +1,55 @@
+# Settings for the analysis step (read by pipeline/analyze.py).
+# The same rules are applied to every theme; nothing here names an expected finding.
+
+issue_severities: [medium, high, critical]   # what counts as a problem
+severe_severities: [high, critical]
+
+# Each dimension is a column; "release" is platform + app version.
+dimensions:
+  release: How the product was running
+  platform: Device family
+  merchant_onboarding_cohort: When and how the merchant joined
+  merchant_plan_tier: What the merchant pays for
+  merchant_size: Number of registers, grouped into the bands below
+
+# Added after the first scan, when a manual check showed size mattered for
+# payouts. The bands were chosen with the data in view, so the exact cut-off
+# is descriptive, not a tested threshold.
+size_bands:              # upper limit of each band; null = no limit
+  1 register: 1
+  2-5 registers: 5
+  6+ registers: null
+
+driver_rules:            # when a segment is reported as driving a theme
+  max_adjusted_p: 0.001  # after correcting for the number of comparisons
+  min_lift: 2.0          # at least twice as common as outside the segment
+  min_merchants: 10
+  max_drivers: 3         # per theme
+
+change_rules:            # when a theme is reported as having changed over time
+  min_days_each_side: 14
+  permutations: 1000
+  max_p: 0.01
+  min_lift: 1.5
+
+spike_rules: {min_robust_z: 3.0, min_count: 15}
+
+rare_severe:             # serious problems that volume would hide
+  severity: critical
+  min_merchants: 10
+  max_record_share: 0.02
+  min_unique_texts: 3    # fewer distinct wordings than this = low confidence
+
+masked_accounts:         # staff are happy, but something serious is going on
+  min_staff_score: 0.75  # average staff survey score on a 0-1 scale
+  owner_role: owner
+
+# Hypothesis checks: customers' own explanations, tested against the data.
+# If one device model were faulty, other models should not show the problem.
+theory_checks:
+  - theme: payment_terminal
+    theory: The card reader hardware is faulty
+    models:
+      Verifone e285: 'verifone e285'
+      Mobile Tap V2: 'mobile tap v2'
+      Smart Terminal: 'smart terminal'
