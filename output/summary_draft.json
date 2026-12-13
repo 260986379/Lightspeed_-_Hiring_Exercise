@@ -1,48 +1,48 @@
 {
- "fingerprint": "784dd82452cff9e5",
+ "fingerprint": "780b9e092680172b",
  "model": "claude-opus-5-5",
  "usage": {
-  "attempts": 3,
-  "input_tokens": 27991,
-  "output_tokens": 6196
+  "attempts": 2,
+  "input_tokens": 17616,
+  "output_tokens": 4917
  },
  "draft": {
-  "headline": "Merchant feedback points to concentrated problem areas, card readers on iOS 6.4.2, payouts for merchants with 6+ registers and online store sync for a recent migration cohort, along with a smaller set of severe accounting errors and at-risk accounts that staff surveys do not reveal.",
-  "overview": "The card reader, payout and store sync problems are each tightly concentrated in one group of merchants, which gives each a clear place to start investigating. Payouts deserve attention first: the problem is concentrated among merchants with 6+ registers, it dominates talk of leaving, and it is the leading subject for at-risk accounts whose staff report being satisfied. The accounting errors are rare in feedback but uniformly critical, so they need quick verification.",
+  "headline": "Merchant feedback points to wrong accounting totals as the top issue to verify, alongside card reader failures on iOS 6.4.2, payout problems at larger multi-register merchants, and online store sync failures in a recent migration cohort.",
+  "overview": "Verifying the reports of wrong totals and reconciliations comes first, because they rank highest on severity even though they are uncommon, and their severity has not yet been checked by engineering or finance. Next come problems tied to specific groups: card reader failures that follow the iOS 6.4.2 release, payout problems among merchants with many registers, and sync failures in the legacy_mig_2026_09B migration cohort. The payout problems also link to talk of leaving and to at-risk accounts that satisfied staff surveys would hide.",
   "findings": [
    {
     "id": "rare_severe:accounting_accuracy",
-    "title": "Rare but critical reports say system totals and reconciliations are wrong",
-    "why_it_matters": "Wrong end-of-day reports, refund totals or bookkeeping sync can lead merchants and their accountants to distrust the system's numbers. Every report on this subject was rated critical, though that rating has not yet been checked by engineering or finance.",
-    "proposed_action": "Reproduce the reported cases, such as gift card and partial payments, customer returns and end-of-day Z-report totals, and check whether the results are correct. If the errors reproduce, prioritise a fix and contact the affected merchants.",
+    "title": "Merchants report wrong totals, balances and reconciliations from the system",
+    "why_it_matters": "Wrong end-of-day reports, refund figures or bookkeeping data can flow into merchants' books and be caught by their accountants. That damages trust in the core product.",
+    "proposed_action": "Reproduce the reported steps, such as gift card payments, customer returns and the end-of-day Z-report, and check the results with finance. If the errors reproduce, treat them as a top-priority fix.",
     "owner": "Engineering"
    },
    {
     "id": "driver:payment_terminal:iOS 6.4.2",
-    "title": "Card reader problems are concentrated in iOS 6.4.2 and rose after its release",
-    "why_it_matters": "Readers that fail to pair, freeze or time out at checkout block in-person sales. The pattern appears across several device models, which makes the merchant theory of faulty hardware a weaker explanation than the release.",
-    "proposed_action": "Compare device logs and telemetry for reader pairing, contactless and Bluetooth failures on iOS 6.4.2 against other releases. If the gap holds, consider a rollback or fix and check whether reports fall.",
+    "title": "Card reader and contactless failures are concentrated on iOS 6.4.2",
+    "why_it_matters": "Readers that freeze, drop pairing or time out stop merchants from taking payment at checkout. The rate on this platform rose after the release appeared, and the pattern spans several device models, which weakens the merchants' view that the hardware is faulty.",
+    "proposed_action": "Compare device logs and telemetry for reader failures on iOS 6.4.2 against other releases. If the gap holds, prepare a fix or rollback and track whether failures fall.",
     "owner": "Engineering"
    },
    {
     "id": "driver:payouts_settlement:6+ registers",
-    "title": "Payout and settlement problems are concentrated among merchants with 6+ registers and dominate mentions of leaving",
-    "why_it_matters": "Across all feedback, payouts are the leading subject in messages that mention leaving. That points to a retention risk among these merchants.",
-    "proposed_action": "Check payout and settlement records for merchants with 6+ registers against smaller merchants for holds, delayed weekend deposits and fee line traceability. Where the gap holds, contact the affected accounts directly.",
+    "title": "Payout and deposit problems are concentrated among merchants with many registers",
+    "why_it_matters": "Payout timing, holds and unclear fee lines hit these merchants' cash flow. This subject also dominates messages that mention leaving.",
+    "proposed_action": "Check operational payout records for merchants with many registers against smaller merchants to see whether holds and delays differ. Then review the payment risk and batch settings that apply to this group.",
     "owner": "Payments Operations"
    },
    {
     "id": "driver:ecommerce_sync:legacy_mig_2026_09B",
-    "title": "Online store sync problems are concentrated in the legacy_mig_2026_09B migration cohort",
-    "why_it_matters": "When stock, product variants and web orders do not match between the online store and the POS, merchants can oversell or lose track of inventory. Nearly every merchant heard from in this cohort reports the problem.",
-    "proposed_action": "Compare the configuration and sync error rates of this cohort with other cohorts, focusing on product variants and inventory. If a migration difference shows up, correct it across the cohort.",
+    "title": "Online store sync failures are concentrated in the legacy_mig_2026_09B migration cohort",
+    "why_it_matters": "When stock, products and web orders do not match between the online store and the POS, merchants risk selling items they do not have. Nearly every merchant heard from in this cohort reports it.",
+    "proposed_action": "Compare the configuration and sync error rates of this cohort with other cohorts, with attention to product variants and inventory. If a migration difference is found, correct it across the cohort.",
     "owner": "Onboarding and Migrations"
    },
    {
     "id": "masked_accounts",
-    "title": "Satisfied staff survey scores hide merchants who have said they may leave",
-    "why_it_matters": "Many of these accounts are on Plus or Enterprise plans, and staff scores alone would mark them as healthy. Owners at these merchants score lower than staff, and payouts are the leading subject for many of them.",
-    "proposed_action": "Check retention data to see whether these merchants renew less often than others. Meanwhile, add written churn signals and owner feedback to account health reviews and contact these accounts, starting with those raising payouts.",
+    "title": "Satisfied staff surveys hide merchants who say they may leave",
+    "why_it_matters": "These merchants look healthy on staff scores, yet they have signalled they may leave, and owners score lower than staff where both answered. They are concentrated in Plus and Enterprise plans, and payouts is their leading subject.",
+    "proposed_action": "Check retention data to see whether these merchants renew less often than others. Then reach out to owners directly, starting with Plus and Enterprise accounts with payout complaints.",
     "owner": "Account Management"
    }
   ]

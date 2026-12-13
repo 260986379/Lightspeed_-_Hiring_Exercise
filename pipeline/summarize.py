@@ -60,7 +60,7 @@ Rules:
 - Plain, direct English. Short sentences. No hype, no jargon, no internal field names.
 
 headline: one sentence with the main message across all findings.
-overview: two or three sentences on how the findings fit together and what deserves attention first.
+overview: two or three sentences on how the findings fit together and what deserves attention first. The findings are listed in order of priority, most severe first. Keep to that order: the first finding deserves attention first, and no later finding may be presented as more urgent. If the first finding still needs verifying, say that verifying it comes first.
 findings: one entry per finding, using its id.
 - title: a short statement of the finding, not a topic label.
 - why_it_matters: one or two sentences on the business consequence that follows from the finding.
@@ -72,7 +72,8 @@ REVIEW_INSTRUCTIONS = """You check an executive summary against the findings it 
 List every statement in the draft that
 - contradicts a fact, or is stronger than it (for example "did not occur" when the rate was low but not zero, or a cause stated as established);
 - adds a detail the findings don't contain: timing, a process, a product part, who wrote or said something, a motive, an event;
-- attributes something to the wrong group.
+- attributes something to the wrong group;
+- contradicts the order of priority: the findings are listed most severe first, so no later finding may be presented as more urgent than an earlier one.
 
 Do not list proposed next steps, plainly hedged business consequences ("can lead to", "could"), reasonable paraphrases of the facts or common_terms, missing figures, or matters of style. common_terms are words frequent in the feedback, so mentioning them as subjects is supported.
 

@@ -46,7 +46,7 @@ are kept next to clean ones (`*_raw` columns), and later steps read the single
 
 | # | Anomaly | Evidence | Impact | Handling | Result |
 |---|---|---|---|---|---|
-| 4.1 | **Double-submitted tickets:** the same merchant and text again 9–82 s later (median about 50 s). The next-shortest gap is about a day, so the two cases are clearly separate. | §7 | Inflates volume and double-counts themes. | `flag_duplicates()`: same source + merchant + score type + normalized text within `dedup_window_seconds` (300 s) of the previous copy. The earliest copy is kept and later copies point to it (`duplicate_of`); ties on identical timestamps are broken by `record_key` so the result is reproducible. | **168** flagged. The support system itself labels 87 tickets "Merged as duplicate submission": **all 87 are caught**, plus 81 that support missed. |
+| 4.1 | **Double-submitted tickets:** the same merchant and text again 9–82 s later (median about 50 s). The next-shortest gap is about 13.5 hours, so the two cases are clearly separate. | §7 | Inflates volume and double-counts themes. | `flag_duplicates()`: same source + merchant + score type + normalized text within `dedup_window_seconds` (300 s) of the previous copy. The earliest copy is kept and later copies point to it (`duplicate_of`); ties on identical timestamps are broken by `record_key` so the result is reproducible. | **168** flagged. The support system itself labels 87 tickets "Merged as duplicate submission": **all 87 are caught**, plus 81 that support missed. |
 | 4.2 | **Duplicate reviews hidden by ID formats:** the same merchant, day, text and rating, but each copy uses a different ID format (`LS-40268` vs ` ls_40268 `). | normalize output | Only visible after ID normalization. | Same rule as 4.1. | 3 flagged. |
 | 4.3 | **Auto-replies and closing messages:** 6 recurring templates, e.g. "[Auto-Reply] … closed for annual inventory count", "Thanks!! That fixed it, you can close this ticket now." | §8 | No feedback content, but they count as tickets and would be tagged as if they were real issues. | `NOISE_PATTERNS` in `normalize.py` (auto-reply markers, close-ticket confirmations), applied to every source. | **127** flagged. All 124 tickets support labels "closed automated reply" are caught. The other 3 are auto-replies support filed as duplicates. No false positives. |
 | 4.4 | **Text repeats heavily across different merchants** (one survey sentence appears 119 times). | §7 | Deduplicating on text alone would delete genuine feedback from different merchants. | Text alone is never a duplicate key. Merchant, score type and time are required. Records without a merchant ID are never deduplicated. | Bonus: the AI step can cache results per unique text, which is cheaper and gives consistent tags. |
@@ -57,21 +57,21 @@ are kept next to clean ones (`*_raw` columns), and later steps read the single
 |---|---|---|---|---|
 | 5.1 | **Ticket priority follows category, not severity.** Account, Billing and Inventory tickets are 100% `normal`. General Inquiry is only `low` or `urgent`. | §10 | Ranking issues by `priority` would rank by category. | Kept as an attribute but not used as severity. Severity is assessed separately (AI step plus deterministic signals). |
 | 5.2 | **App versions differ by platform.** The `-a` suffix marks the Android build (`6.4.1-a` is the Android build of `6.4.1`). iOS's newest is `6.4.2`, Android's newest is `6.4.1-a`. The 10 Web reviews carry Android version strings. | §5, normalize check | Raw version strings can't be compared across platforms. | `app_version_base` drops the `-a` suffix. The raw version is kept. |
-| 5.3 | **About 5–8% of text is French or Spanish in every source.** Tickets: 92 fr / 32 es. Surveys: 92 fr / 33 es. Reviews: 62 fr / 23 es. | §8 | English-only keyword analysis would miss or misread them. | `language` column (langdetect, fixed seed). Non-English text is kept and tagged. |
+| 5.3 | **About 5–9% of text is French or Spanish in every source.** Tickets: 92 fr / 32 es. Surveys: 92 fr / 33 es. Reviews: 62 fr / 23 es. | §8 | English-only keyword analysis would miss or misread them. | `language` column (langdetect, fixed seed). Non-English text is kept and tagged. |
 
 ## 6. Signals to carry into analysis
 
 These are not data errors. They are patterns in the profiling output that the
 analysis has to account for before drawing conclusions.
 
-- **eCom tickets come mostly from one onboarding cohort:** 120 of 152 (78.9%) are from `legacy_mig_2026_09B`, while every other category is spread across about 9 cohorts (§10). Volume alone would point to a platform-wide eCom problem.
-- **Payments tickets come from specific segments.** None come from either legacy cohort, about half of `plus_upgrade_2026_Q1`'s tickets are payments, and Plus is the largest tier (§10).
+- **eCom tickets come mostly from one onboarding cohort:** 120 of 152 (78.9%) are from `legacy_mig_2026_09B`, while most other categories are spread across all 9 cohorts (§10). Volume alone would point to a platform-wide eCom problem.
+- **Payments tickets come from specific segments.** None come from either legacy cohort, about half of `plus_upgrade_2026_Q1`'s tickets are payments, and Plus is the largest tier among payments tickets (§10).
 - **Owners score lower than staff:** NPS averages 6.37 for owners vs 7.97 for cashiers (§11). Averaging per account can hide an unhappy decision-maker.
 - **Sarcasm** in negative reviews ("Super impressive how effortless they make raising fees…") (§12). Keyword sentiment would read these as positive.
 - **Unsupported accusations stated as fact** ("their system artificially injects menu sync lag" near renewal) (§12). These must not appear in summaries as findings.
 - **Rants with no detail** ("Total joke of a platform…", "Absolute nightmare today…") (§7–8). Strongly negative but nothing to act on.
-- **Version volume spikes are mostly a rollout effect.** 6.4.2 appears from the week of Oct 19, so its daily volume grows with adoption. The right test is category share within each version vs. earlier versions. 6.4.2 does hold 40% of hardware tickets and its reviews average about 2.9 vs about 3.5–4 for older versions, so it needs a proper check (§9–10).
-- **Android ticket spike on Oct 17–18** (22 tickets/day, robust z 4.7) (§9). Not explained yet.
+- **Version volume spikes are mostly a rollout effect.** 6.4.2 appears from the week of Oct 19, so its daily volume grows with adoption. The right test is category share within each version vs. earlier versions. 6.4.2 does hold 40% of hardware tickets and its reviews average about 2.9 vs about 3.2–3.9 for older versions, so it needs a proper check (§9–10).
+- **Android ticket spike on Oct 17–18** (17 and 22 tickets, peak robust z 4.7) (§9). Checked in the analysis step: on the peak day, the 18 tickets left after removing duplicates and noise cover 8 themes and none stands out, so it doesn't point to a single incident.
 
 ## 7. Checked and found clean
 
@@ -89,5 +89,5 @@ analysis has to account for before drawing conclusions.
 | Timestamps without an offset are UTC. | Most offset timestamps are already `Z`. The effect is at most a day-boundary shift for 541 tickets. | `defaults.naive_timezone` |
 | `LS-`, `ls_`, `M-` and `-POS` are cosmetic variants of one merchant ID system. | Every variant falls in the same number range, and including them doesn't change the merchant total (647). | `MERCHANT_ID_PATTERN` |
 | A slash date in surveys is month-first. | Shown by the data (see 2.2), not assumed. | `timestamp_formats` |
-| Same merchant + score type + text within 5 min of the previous copy is a double submission. | Observed gaps are 9–82 s, the next is about a day, and the rule catches all 87 support-labelled duplicates. | `defaults.dedup_window_seconds` |
+| Same merchant + score type + text within 5 min of the previous copy is a double submission. | Observed gaps are 9–82 s, the next is about 13.5 hours, and the rule catches all 87 support-labelled duplicates. | `defaults.dedup_window_seconds` |
 | The `-a` version suffix marks the Android build. | `-a` versions occur only on Android (plus 10 Web reviews). Plain versions occur only on iOS. | `ANDROID_BUILD_SUFFIX` |

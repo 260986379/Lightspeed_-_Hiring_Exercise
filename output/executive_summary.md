@@ -1,14 +1,14 @@
 # What merchants are telling us
 
-**Merchant feedback points to concentrated problem areas, card readers on iOS 6.4.2, payouts for merchants with 6+ registers and online store sync for a recent migration cohort, along with a smaller set of severe accounting errors and at-risk accounts that staff surveys do not reveal.**
+**Merchant feedback points to wrong accounting totals as the top issue to verify, alongside card reader failures on iOS 6.4.2, payout problems at larger multi-register merchants, and online store sync failures in a recent migration cohort.**
 
-The card reader, payout and store sync problems are each tightly concentrated in one group of merchants, which gives each a clear place to start investigating. Payouts deserve attention first: the problem is concentrated among merchants with 6+ registers, it dominates talk of leaving, and it is the leading subject for at-risk accounts whose staff report being satisfied. The accounting errors are rare in feedback but uniformly critical, so they need quick verification.
+Verifying the reports of wrong totals and reconciliations comes first, because they rank highest on severity even though they are uncommon, and their severity has not yet been checked by engineering or finance. Next come problems tied to specific groups: card reader failures that follow the iOS 6.4.2 release, payout problems among merchants with many registers, and sync failures in the legacy_mig_2026_09B migration cohort. The payout problems also link to talk of leaving and to at-risk accounts that satisfied staff surveys would hide.
 
 *Based on 5,000 feedback records from 647 identified merchants, 2026-09-01 to 2026-11-30; 4,585 had usable text. Figures, confidence and limits are computed by code. Titles, "why it matters" and proposed actions are AI-written and checked automatically, and should be reviewed by a person before decisions are made.*
 
 ## Findings, most severe first
 
-### 1. Rare but critical reports say system totals and reconciliations are wrong
+### 1. Merchants report wrong totals, balances and reconciliations from the system
 
 **Confidence: medium**
 
@@ -16,13 +16,13 @@ The card reader, payout and store sync problems are each tightly concentrated in
 - Of 15 subjects, it ranks 1 on severity and 15 on volume.
 - They use 23 different wordings and run from 2026-09-07 to 2026-11-17.
 
-**Why it matters:** Wrong end-of-day reports, refund totals or bookkeeping sync can lead merchants and their accountants to distrust the system's numbers. Every report on this subject was rated critical, though that rating has not yet been checked by engineering or finance.
+**Why it matters:** Wrong end-of-day reports, refund figures or bookkeeping data can flow into merchants' books and be caught by their accountants. That damages trust in the core product.
 
-**Proposed action (Engineering):** Reproduce the reported cases, such as gift card and partial payments, customer returns and end-of-day Z-report totals, and check whether the results are correct. If the errors reproduce, prioritise a fix and contact the affected merchants.
+**Proposed action (Engineering):** Reproduce the reported steps, such as gift card payments, customer returns and the end-of-day Z-report, and check the results with finance. If the errors reproduce, treat them as a top-priority fix.
 
 **What would disprove this:** Reproducing the reported steps and getting correct results.
 
-### 2. Card reader problems are concentrated in iOS 6.4.2 and rose after its release
+### 2. Card reader and contactless failures are concentrated on iOS 6.4.2
 
 **Confidence: high**
 
@@ -32,13 +32,13 @@ The card reader, payout and store sync problems are each tightly concentrated in
 - Customers' own theory, "the card reader hardware is faulty", is not well supported: 3 different device models show the same pattern, each with 81.8% to 85.0% of its reports on this release.
 - Across all feedback on this subject: 397 reports rated high or critical, from 242 identified merchants.
 
-**Why it matters:** Readers that fail to pair, freeze or time out at checkout block in-person sales. The pattern appears across several device models, which makes the merchant theory of faulty hardware a weaker explanation than the release.
+**Why it matters:** Readers that freeze, drop pairing or time out stop merchants from taking payment at checkout. The rate on this platform rose after the release appeared, and the pattern spans several device models, which weakens the merchants' view that the hardware is faulty.
 
-**Proposed action (Engineering):** Compare device logs and telemetry for reader pairing, contactless and Bluetooth failures on iOS 6.4.2 against other releases. If the gap holds, consider a rollback or fix and check whether reports fall.
+**Proposed action (Engineering):** Compare device logs and telemetry for reader failures on iOS 6.4.2 against other releases. If the gap holds, prepare a fix or rollback and track whether failures fall.
 
 **What would disprove this:** The same failure rate in device logs or telemetry on other releases, or no improvement after a rollback or fix.
 
-### 3. Payout and settlement problems are concentrated among merchants with 6+ registers and dominate mentions of leaving
+### 3. Payout and deposit problems are concentrated among merchants with many registers
 
 **Confidence: medium**
 
@@ -47,13 +47,13 @@ The card reader, payout and store sync problems are each tightly concentrated in
 - Across all feedback on this subject: 202 reports rated high or critical, from 79 identified merchants.
 - 82 of all 121 messages that mention leaving are about this subject.
 
-**Why it matters:** Across all feedback, payouts are the leading subject in messages that mention leaving. That points to a retention risk among these merchants.
+**Why it matters:** Payout timing, holds and unclear fee lines hit these merchants' cash flow. This subject also dominates messages that mention leaving.
 
-**Proposed action (Payments Operations):** Check payout and settlement records for merchants with 6+ registers against smaller merchants for holds, delayed weekend deposits and fee line traceability. Where the gap holds, contact the affected accounts directly.
+**Proposed action (Payments Operations):** Check operational payout records for merchants with many registers against smaller merchants to see whether holds and delays differ. Then review the payment risk and batch settings that apply to this group.
 
 **What would disprove this:** Operational records showing the same rate of this problem for merchants of other sizes.
 
-### 4. Online store sync problems are concentrated in the legacy_mig_2026_09B migration cohort
+### 4. Online store sync failures are concentrated in the legacy_mig_2026_09B migration cohort
 
 **Confidence: high**
 
@@ -61,13 +61,13 @@ The card reader, payout and store sync problems are each tightly concentrated in
 - 34 of the 35 merchants heard from in this group report it (97.1%), compared with 9.7% of other merchants.
 - Across all feedback on this subject: 169 reports rated high or critical, from 47 identified merchants.
 
-**Why it matters:** When stock, product variants and web orders do not match between the online store and the POS, merchants can oversell or lose track of inventory. Nearly every merchant heard from in this cohort reports the problem.
+**Why it matters:** When stock, products and web orders do not match between the online store and the POS, merchants risk selling items they do not have. Nearly every merchant heard from in this cohort reports it.
 
-**Proposed action (Onboarding and Migrations):** Compare the configuration and sync error rates of this cohort with other cohorts, focusing on product variants and inventory. If a migration difference shows up, correct it across the cohort.
+**Proposed action (Onboarding and Migrations):** Compare the configuration and sync error rates of this cohort with other cohorts, with attention to product variants and inventory. If a migration difference is found, correct it across the cohort.
 
 **What would disprove this:** Merchants in this cohort having the same configuration and error rates as merchants in other cohorts.
 
-### 5. Satisfied staff survey scores hide merchants who have said they may leave
+### 5. Satisfied staff surveys hide merchants who say they may leave
 
 **Confidence: medium**
 
@@ -76,9 +76,9 @@ The card reader, payout and store sync problems are each tightly concentrated in
 - Where both answered, staff at these merchants average 0.83 and owners 0.65 on a 0 to 1 scale (38 merchants).
 - The leading subject for 39 of them is payouts.
 
-**Why it matters:** Many of these accounts are on Plus or Enterprise plans, and staff scores alone would mark them as healthy. Owners at these merchants score lower than staff, and payouts are the leading subject for many of them.
+**Why it matters:** These merchants look healthy on staff scores, yet they have signalled they may leave, and owners score lower than staff where both answered. They are concentrated in Plus and Enterprise plans, and payouts is their leading subject.
 
-**Proposed action (Account Management):** Check retention data to see whether these merchants renew less often than others. Meanwhile, add written churn signals and owner feedback to account health reviews and contact these accounts, starting with those raising payouts.
+**Proposed action (Account Management):** Check retention data to see whether these merchants renew less often than others. Then reach out to owners directly, starting with Plus and Enterprise accounts with payout complaints.
 
 **What would disprove this:** Retention data showing these merchants renew as often as others.
 
