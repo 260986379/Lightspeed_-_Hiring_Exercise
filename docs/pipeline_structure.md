@@ -84,7 +84,7 @@ Nothing is cleaned here. Every value stays a string, so pandas can't quietly tur
 
 ### 2. Normalize: clean values and flags
 
-- **Clean:** 11 merchant ID formats become one, dates become UTC, and each score is
+- **Clean:** 10 merchant ID formats become one, dates become UTC, and each score is
   read on its own scale (NPS 0–10, CSAT and ratings 1–5).
 - **Flag:** duplicates, auto-replies and rows without text are marked with a reason.
 
