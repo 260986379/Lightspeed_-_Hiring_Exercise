@@ -116,7 +116,7 @@ More detail:
 - [Decisions](docs/decisions.md): the choices made, the alternatives and the reasons
 - [Exploration notebook](notebooks/exploration.ipynb): how the raw data was checked (optional)
 
-## Assumptions
+## Some Assumptions
 
 **About the data**
 
