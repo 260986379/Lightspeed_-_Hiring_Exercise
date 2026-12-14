@@ -8,18 +8,20 @@ Built for the Lightspeed AI Enablement Specialist take-home exercise.
 
 ## Setup
 
-Requires Python 3.11 or newer.
+Requires Python 3.11 or newer. Check with `python --version`: on an older version, the install fails with
+"No matching distribution found".
 
 1. Create and activate a virtual environment:
 
    ```
    python -m venv .venv
-   .\.venv\Scripts\Activate.ps1      # Windows (PowerShell)
-   source .venv/bin/activate         # macOS / Linux
    ```
 
-   If `python` is an older version or isn't found, use `py -3.11` (Windows) or `python3` (macOS / Linux)
-   for the first command. If PowerShell blocks the activation script, run
+   Windows (PowerShell): `.\.venv\Scripts\Activate.ps1`<br>
+   macOS / Linux: `source .venv/bin/activate`
+
+   If `python` is an older version or isn't found, use `python3` (macOS / Linux) or the `py` launcher (Windows)
+   for the first command: `py -0` lists the installed versions, then for example `py -3.13 -m venv .venv`. If PowerShell blocks the activation script, run
    `Set-ExecutionPolicy -Scope Process RemoteSigned` first; it only affects that window.
 
 2. Install the dependencies: `pip install -r requirements.txt`
@@ -56,7 +58,8 @@ Requires Python 3.11 or newer.
    python run_pipeline.py
    ```
 
-   It takes well under a minute when no AI calls are needed.
+   It takes well under a minute when no AI calls are needed. The validation step reports three warnings on
+   the provided files. They are expected and explained in `output/validation_report.md`.
 
 3. Open the result: [`output/executive_summary.md`](output/executive_summary.md).
 

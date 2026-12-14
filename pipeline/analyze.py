@@ -481,11 +481,11 @@ def analyze(full: pd.DataFrame, config_path: Path = CONFIG_PATH, findings_path: 
 def _log_summary(out: dict) -> None:
     log.info("scope: %s", out["scope"])
     for f in out["findings"]:
-        log.info("[%s] %s: %s", f["confidence"], f["id"],
-                 {k: v for k, v in f["evidence"].items() if k != "theme_records"})
+        log.info("finding: %s (%s confidence)", f["id"], f["confidence"])
+        log.debug("%s", f["evidence"])
     for name in ("changes_over_time", "spikes", "theory_checks", "priority_vs_severity"):
-        log.info("%s: %s", name, out[name])
-    log.info("ranking:\n%s", pd.DataFrame(out["theme_ranking"]).to_string(index=False))
+        log.debug("%s: %s", name, out[name])
+    log.debug("ranking:\n%s", pd.DataFrame(out["theme_ranking"]).to_string(index=False))
 
 
 def read_enriched(path: Path = ENRICHED_PATH) -> pd.DataFrame:
