@@ -127,6 +127,8 @@ def find_drivers(df: pd.DataFrame, theme: str, cfg: dict, n_tests: int) -> tuple
     drivers, pool, current = [], df, first
     while current and len(drivers) < rules["max_drivers"]:
         top = current[0]
+        # rounded for the report: the last digits differ between Python versions
+        top["p_adjusted"] = float(f"{top['p_adjusted']:.3g}")
         top["compared_with"] = ("all other feedback" if not drivers else "feedback outside: "
                                 + ", ".join(d["segment"] for d in drivers))
         # checked in the same pool the driver was found in

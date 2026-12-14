@@ -1,5 +1,11 @@
 # Feedback Pipeline
 
+Turns 5,000 raw merchant feedback records (support tickets, surveys and app store reviews) into a
+ranked, evidence-backed [executive summary](output/executive_summary.md). Code does the cleaning,
+matching and statistics; AI reads the text and writes the prose, and its output is checked before use.
+
+Built for the Lightspeed AI Enablement Specialist take-home exercise.
+
 ## Setup
 
 Requires Python 3.11 or newer.
@@ -12,7 +18,13 @@ Requires Python 3.11 or newer.
    source .venv/bin/activate         # macOS / Linux
    ```
 
+   If `python` is an older version or isn't found, use `py -3.11` (Windows) or `python3` (macOS / Linux)
+   for the first command. If PowerShell blocks the activation script, run
+   `Set-ExecutionPolicy -Scope Process RemoteSigned` first; it only affects that window.
+
 2. Install the dependencies: `pip install -r requirements.txt`
+
+   To open the exploration notebook as well, install `requirements-notebook.txt` instead.
 
 3. **Optional: add an Anthropic API key.** You don't need one to run the pipeline on the
    three provided files. The AI results for that data are already stored in `output/`, and
@@ -32,7 +44,8 @@ Requires Python 3.11 or newer.
 
 ## How to run
 
-1. Put the three provided files in `data/raw/`, keeping their original names:
+1. Put the three provided files in `data/raw/`, keeping their original names. They are not in the
+   repo because the data belongs to Lightspeed:
    - `support_tickets.json`
    - `surveys.csv`
    - `app_store_reviews.csv`

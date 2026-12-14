@@ -30,7 +30,7 @@
     "merchant_rate_pct": 97.1,
     "merchant_rate_elsewhere_pct": 9.7,
     "merchant_lift": 10.0,
-    "p_adjusted": 1.1587122368595202e-27,
+    "p_adjusted": 1.16e-27,
     "compared_with": "all other feedback",
     "by_source": {
      "app_store_reviews": {
@@ -308,7 +308,7 @@
     "merchant_rate_pct": 44.0,
     "merchant_rate_elsewhere_pct": 6.7,
     "merchant_lift": 6.5,
-    "p_adjusted": 1.2028265549569815e-61,
+    "p_adjusted": 1.2e-61,
     "compared_with": "all other feedback",
     "by_source": {
      "app_store_reviews": {
@@ -730,7 +730,7 @@
     "merchant_rate_pct": 14.0,
     "merchant_rate_elsewhere_pct": 4.8,
     "merchant_lift": 2.9,
-    "p_adjusted": 0.0007248672054340195,
+    "p_adjusted": 0.000725,
     "compared_with": "feedback outside: iOS 6.4.2",
     "by_source": {
      "app_store_reviews": {
@@ -847,7 +847,7 @@
     "merchant_rate_pct": 93.9,
     "merchant_rate_elsewhere_pct": 5.7,
     "merchant_lift": 16.5,
-    "p_adjusted": 6.151457596016478e-42,
+    "p_adjusted": 6.15e-42,
     "compared_with": "all other feedback",
     "by_source": {
      "app_store_reviews": {
